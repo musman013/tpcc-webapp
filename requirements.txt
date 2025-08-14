@@ -1,0 +1,14 @@
+# Core Flask dependencies
+Flask==3.1.1
+python-dotenv==1.0.0
+
+# Database drivers (participants will install what they need)
+# PostgreSQL (for NeonDB, CockroachDB, Aurora DSQL)
+psycopg2-binary==2.9.9
+
+# Google Cloud Spanner
+google-cloud-spanner==3.49.1
+
+# Additional utilities
+Werkzeug==3.1.1
+Jinja2==3.1.4
