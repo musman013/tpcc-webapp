@@ -97,16 +97,22 @@ class PaymentService:
             total_pages = (total_count + limit - 1) // limit
             has_next = page < total_pages
             has_prev = page > 1
+            
+            # Calculate start and end items
+            start_item = (page - 1) * limit + 1
+            end_item = min(page * limit, total_count)
 
             return {
                 "payments": payments,
                 "pagination": {
                     "page": page,
                     "limit": limit,
-                    "total": total_count,
+                    "total_count": total_count,
                     "total_pages": total_pages,
                     "has_next": has_next,
                     "has_prev": has_prev,
+                    "start_item": start_item,
+                    "end_item": end_item,
                 },
                 "filters": {
                     "warehouse_id": warehouse_id,
@@ -122,10 +128,12 @@ class PaymentService:
                 "pagination": {
                     "page": 1,
                     "limit": limit,
-                    "total": 0,
+                    "total_count": 0,
                     "total_pages": 0,
                     "has_next": False,
                     "has_prev": False,
+                    "start_item": 0,
+                    "end_item": 0,
                 },
                 "filters": {},
             }

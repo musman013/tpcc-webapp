@@ -96,27 +96,35 @@ class OrderService:
                 LEFT JOIN new_order no ON no.no_w_id = o.o_w_id AND no.no_d_id = o.o_d_id AND no.no_o_id = o.o_id
                 {where_clause}
             """
-
             count_params = params[:-2]  # Remove limit and offset
-            count_result = self.db.execute_query(
-                count_query, tuple(count_params) if count_params else None
-            )
-            total_count = count_result[0]["total"] if count_result else 0
+            count_result = self.db.execute_query(count_query, tuple(count_params) if count_params else self.db.execute_query(count_query))
+            total_count = count_result[0]['total'] if count_result and count_result[0] else 0
+            
+            # count_result = self.db.execute_query(
+            #     count_query, tuple(count_params) if count_params else None
+            # )
+            # total_count = count_result[0]["total"] if count_result else 0
 
             # Calculate pagination info
             total_pages = (total_count + limit - 1) // limit
             has_next = page < total_pages
             has_prev = page > 1
+            
+            # Calculate start and end items
+            start_item = (page - 1) * limit + 1
+            end_item = min(page * limit, total_count)
 
             return {
                 "orders": orders,
                 "pagination": {
                     "page": page,
                     "limit": limit,
-                    "total": total_count,
+                    "total_count": total_count,
                     "total_pages": total_pages,
                     "has_next": has_next,
                     "has_prev": has_prev,
+                    "start_item": start_item,
+                    "end_item": end_item,
                 },
                 "filters": {
                     "warehouse_id": warehouse_id,
@@ -133,10 +141,12 @@ class OrderService:
                 "pagination": {
                     "page": 1,
                     "limit": limit,
-                    "total": 0,
+                    "total_count": 0,
                     "total_pages": 0,
                     "has_next": False,
                     "has_prev": False,
+                    "start_item": 0,
+                    "end_item": 0,
                 },
                 "filters": {},
             }

@@ -1,0 +1,31 @@
+{
+  "family": "tpcc-webapp",
+  "executionRoleArn": "arn:aws:iam::928193943044:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::928193943044:role/ecsTaskRole",
+  "networkMode": "awsvpc",
+  "containerDefinitions": [
+    {
+      "name": "webapp",
+      "image": "928193943044.dkr.ecr.REGION_PLACEHOLDER.amazonaws.com/tpcc-webapp:latest",
+      "portMappings": [{"containerPort": 3000, "hostPort": 3000}],
+      "essential": true,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/tpcc-webapp",
+          "awslogs-region": "REGION_PLACEHOLDER",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "secrets": [
+        {
+          "name": "COCKROACHDB_CONNECTION_STRING",
+          "valueFrom": "arn:aws:secretsmanager:REGION_PLACEHOLDER:928193943044:secret:cockroachdb-connection-string"
+        }
+      ]
+    }
+  ],
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048"
+}
